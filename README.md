@@ -101,16 +101,6 @@ h1 {
   color: #ffe6ee;
 }
 
-#player {
-  width: 100%;
-  margin: 15px auto;
-}
-
-#player iframe {
-  max-width: 100%;
-  border-radius: 12px;
-}
-
 .final-message {
   margin-top: 35px;
   padding: 24px 15px;
@@ -234,9 +224,12 @@ h1 {
     <h2>Our Love Song ❤️</h2>
     <p>Alfaaz — Just for us</p>
 
-    <div id="player"></div>
+    <audio id="loveSong" preload="metadata">
+      <source src="alfaaz.mp3" type="audio/mpeg">
+      Your browser does not support audio.
+    </audio>
 
-    <button class="play-btn" onclick="playOurSong()">
+    <button class="play-btn" id="playButton" onclick="toggleSong()">
       ▶ Play Our Song
     </button>
 
@@ -254,43 +247,39 @@ function openLetter() {
   });
 }
 
-let songPlayer;
-let apiReady = false;
+const audio = document.getElementById("loveSong");
+const playButton = document.getElementById("playButton");
 
-function onYouTubeIframeAPIReady() {
-  songPlayer = new YT.Player("player", {
-    height: "169",
-    width: "300",
-    videoId: "cQq6iLF66Gc",
-    playerVars: {
-      start: 70,
-      playsinline: 1,
-      rel: 0
-    },
-    events: {
-      onReady: function() {
-        apiReady = true;
+let songStarted = false;
+
+audio.addEventListener("loadedmetadata", function() {
+  audio.currentTime = 71;
+});
+
+async function toggleSong() {
+  try {
+    if (audio.paused) {
+      if (!songStarted) {
+        audio.currentTime = 71;
+        songStarted = true;
       }
-    }
-  });
-}
 
-function playOurSong() {
-  if (apiReady && songPlayer) {
-    songPlayer.seekTo(70, true);
-    songPlayer.playVideo();
-    document.querySelector(".play-btn").innerText =
-      "❤️ Our Song Is Playing";
-  } else {
-    alert("Please wait a moment and tap Play Our Song again ❤️");
+      await audio.play();
+      playButton.innerText = "⏸ Pause Our Song";
+    } else {
+      audio.pause();
+      playButton.innerText = "▶ Play Our Song";
+    }
+  } catch (error) {
+    alert("Please check that alfaaz.mp3 is uploaded correctly ❤️");
   }
 }
 
-const script = document.createElement("script");
-script.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(script);
+audio.addEventListener("ended", function() {
+  playButton.innerText = "▶ Play Our Song";
+  songStarted = false;
+});
 
-// Floating hearts
 function createHeart() {
   const heart = document.createElement("div");
   heart.className = "floating-heart";
@@ -307,4 +296,3 @@ setInterval(createHeart, 900);
 
 </body>
 </html>
-
